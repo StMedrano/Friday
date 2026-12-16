@@ -118,6 +118,8 @@ Only one agent should own a task or overlapping files/resources at a time.
 | Homelab changes from Friday (Proxmox guest power actions), #162 | Claude | `complete` | Branch `claude/project-thread-d0u6ui`: `server/homelab/`, `/api/homelab/*`, Infrastructure screen panel, audit actions, config/compose/docs. No live host is touched. | 2026-11-15 | 2026-11-15 | Merged, not deployed. Owner creates the scoped Proxmox token and turns it on (NEXT_STEPS 1b). |
 | Homelab changes for Docker containers (executor), #163 | Claude | `complete` | Branch `claude/project-thread-d0u6ui`: `executor/` (new owner-run service), `server/homelab/actions.mjs` docker entries and executor client, config/compose/.env.example, Infrastructure panel, docs | 2026-11-15 | 2026-11-15 | Merged, not deployed. Owner runs the executor on the Docker host and sets the executor URL and token (NEXT_STEPS 1b). |
 
+| Repair the locked dependency audit | Dot | `verification_needed` | `package.json` and `package-lock.json`; isolated branch `dot/fix-ws-audit-20261216` from main; no deploy | 2026-12-16 16:30 CST | 2026-12-16 16:33 CST | Verify hosted CI on the combined dependency fix before reviewing it in place of #169. |
+
 When claiming a task, replace `unclaimed`, set `in_progress`, record the exact scope, and add an Activity log entry. If an agent stops without completing it, release the claim or mark it `blocked` with a clear handoff.
 
 ## Decisions
@@ -152,6 +154,14 @@ Copy this block into the Activity log and fill every field:
 ## Activity log
 
 Append new entries at the top of this section. Do not rewrite or delete prior entries; supersede them with a newer entry when evidence changes.
+
+### 2026-12-16 16:33 CST — Dot — Prepared the locked dependency audit fix
+
+- Scope: dependency-only update on an isolated branch from `1f7a5e3`; no live actions. Main had two audit findings, and #169 addressed only the Vite finding.
+- Change: carry Vite 8.4.4 from #169 and refresh its transitive `ws` lock to 8.23.3. Keep the CI audit gate intact.
+- Verification: Node 22 clean install, audit (zero findings), production build, and 289 Vitest tests passed. Server suite: 1,035 passed, one skipped, six failed on denied local socket binds or unavailable Docker Compose. Hosted CI remains required; nothing merged or deployed.
+- Next: review the combined dependency fix on its exact head after hosted CI; avoid merging both competing dependency updates.
+
 
 ### 2026-11-24 14:05 CST — Claude — Switched automated fixes to execute mode (owner-approved)
 
